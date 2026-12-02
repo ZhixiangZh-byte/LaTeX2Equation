@@ -149,15 +149,12 @@ namespace LatexOffice
 
         private sealed class EquationClipboard : IDisposable
         {
-            private readonly System.Runtime.InteropServices.ComTypes.IDataObject original;
+            private readonly ClipboardSnapshot original;
             private readonly DataObject data;
             private readonly uint sequence;
 
             public EquationClipboard(string mathml, bool namedMathML)
             {
-                int captured = OleGetClipboard(out original);
-                if (captured < 0) Marshal.ThrowExceptionForHR(captured);
-                uint before = GetClipboardSequenceNumber();
                 data = new DataObject();
                 if (namedMathML)
                 {
@@ -168,10 +165,16 @@ namespace LatexOffice
                 else data.SetText(mathml, TextDataFormat.UnicodeText);
                 data.SetData("CanIncludeInClipboardHistory", false, new MemoryStream(new byte[4]));
                 data.SetData("CanUploadToCloudClipboard", false, new MemoryStream(new byte[4]));
-                if (before != GetClipboardSequenceNumber())
-                    throw new InvalidOperationException("The clipboard changed. Try the shortcut again.");
-                Clipboard.SetDataObject(data, false, 2, 15);
-                sequence = GetClipboardSequenceNumber();
+                original = new ClipboardSnapshot();
+                try
+                {
+                    if (original.Sequence != GetClipboardSequenceNumber())
+                        throw new InvalidOperationException("剪贴板内容已改变，请重新按快捷键。");
+                    int result = OleSetClipboard(data);
+                    if (result < 0) Marshal.ThrowExceptionForHR(result);
+                    sequence = GetClipboardSequenceNumber();
+                }
+                catch { original.Dispose(); throw; }
             }
 
             public void RequireOwnership()
@@ -182,15 +185,13 @@ namespace LatexOffice
 
             public void Dispose()
             {
-                for (int attempt = 0; attempt < 3 && OleIsCurrentClipboard(data) == 0; attempt++)
+                try
                 {
-                    if (OleSetClipboard(original) >= 0) return;
-                    System.Threading.Thread.Sleep(10 << attempt);
+                    uint current = GetClipboardSequenceNumber();
+                    if (OleIsCurrentClipboard(data) == 0) original.Restore(current);
                 }
+                finally { original.Dispose(); }
             }
-
-            [DllImport("ole32.dll")]
-            private static extern int OleGetClipboard(out System.Runtime.InteropServices.ComTypes.IDataObject value);
 
             [DllImport("ole32.dll")]
             private static extern int OleSetClipboard(System.Runtime.InteropServices.ComTypes.IDataObject value);

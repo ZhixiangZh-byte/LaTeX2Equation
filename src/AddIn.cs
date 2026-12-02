@@ -116,7 +116,7 @@ namespace LatexOffice
             }
             catch (Exception error)
             {
-                MessageBox.Show(error.Message, "LaTeX2Equation", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                ErrorNotice.Display(error.Message);
             }
             finally { converting = false; }
         }

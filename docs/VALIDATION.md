@@ -30,3 +30,7 @@
 本机验证了新 Word 进程自动加载新 COM 插件，现有 PowerPoint 进程也已连接。两款应用的临时编辑窗口均使用 Ctrl+Alt+Shift+M 从折叠光标位置触发，并在保存文件中验证得到原生分式。前台按键可用 tests/installed-shortcut.ps1 在桌面空闲时独立复测。
 
 参考：[Microsoft 365 MathML 导入属性及限制](https://learn.microsoft.com/en-us/office/math/mathml)。
+
+### 2026-12-02 富文本剪贴板回归
+
+测试脚本 `tests/clipboard-roundtrip.ps1` 在隐藏的 PowerPoint 演示文稿中构造包含 Unicode 文本和 HTML 的剪贴板，并在单独线程占用剪贴板。确认转换在占用期间保留原文，解除占用后能生成原生上标、恢复两种数据格式，随后 PowerPoint 的 Copy 和 Paste 命令可用。该测试模拟富文本来源，未直接驱动 Typora 或发送物理 Ctrl+C、Ctrl+V。错误提示采用自动关闭的非模态窗口。
