@@ -1,0 +1,264 @@
+[
+  {
+    "id": "fraction-scripts",
+    "tex": "\\frac{x_i^2}{1+\\sqrt[3]{y}}",
+    "need": [
+      "f",
+      "rad",
+      "sSubSup"
+    ]
+  },
+  {
+    "id": "accents",
+    "tex": "\\hat{\\mathbf x}+\\bar{\\lambda}+\\widetilde{A}",
+    "need": [
+      "acc",
+      "@overbar",
+      "groupChr|acc:2"
+    ]
+  },
+  {
+    "id": "fences",
+    "tex": "\\left\\langle\\frac{a}{b},c\\right\\rangle+\\big\\lvert z\\big\\rvert",
+    "need": [
+      "d",
+      "f"
+    ]
+  },
+  {
+    "id": "font-variants",
+    "tex": "\\mathbb{R}+\\mathsf{A}+\\mathbf{B}_{\\rm lab}",
+    "text": [
+      "R",
+      "A",
+      "B",
+      "lab"
+    ],
+    "need": [
+      "sSub"
+    ]
+  },
+  {
+    "id": "aligned",
+    "tex": "\\begin{aligned} a &= b+c \\\\ &= d+e \\end{aligned}",
+    "display": true,
+    "need": [
+      "eqArr|m"
+    ]
+  },
+  {
+    "id": "matrix",
+    "tex": "\\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}",
+    "need": [
+      "m"
+    ]
+  },
+  {
+    "id": "cases",
+    "tex": "f(x)=\\begin{cases}x^2 & x \\ge 0 \\\\ -x & x<0\\end{cases}",
+    "need": [
+      "m|eqArr"
+    ]
+  },
+  {
+    "id": "underbrace",
+    "tex": "\\underbrace{x_1+\\cdots+x_n}_{\\text{total}}",
+    "need": [
+      "groupChr",
+      "limLow"
+    ]
+  },
+  {
+    "id": "integral-limits",
+    "tex": "\\int_0^{\\infty} x\\,\\mathrm{d}x + \\sum_{k=0}^N k",
+    "display": true,
+    "need": [
+      "nary|sSubSup"
+    ]
+  },
+  {
+    "id": "nested-fractions",
+    "tex": "\\frac{\\frac{a}{b}}{\\tfrac{c}{d}}",
+    "need": [
+      "f:3"
+    ]
+  },
+  {
+    "id": "literal-slash",
+    "tex": "\\sum_a x_a\\big/\\sum_b y_b",
+    "need": [
+      "@literal-slash"
+    ],
+    "text": [
+      "a",
+      "b",
+      "/"
+    ]
+  },
+  {
+    "id": "unicode-text",
+    "tex": "\\text{中文原生公式}+\\alpha+\\mathcal{F}",
+    "text": [
+      "中文原生公式",
+      "α",
+      "F"
+    ]
+  },
+  {
+    "id": "unicode-astral",
+    "tex": "\\text{A😀B}+x",
+    "text": [
+      "A😀B"
+    ]
+  },
+  {
+    "id": "carry-surrounding-text",
+    "tex": "x^2",
+    "need": [
+      "sSup"
+    ]
+  },
+  {
+    "id": "locally-defined-macro",
+    "tex": "\\def\\LCtest#1{\\lvert#1\\rvert}\\LCtest{x}",
+    "text": [
+      "x"
+    ]
+  },
+  {
+    "id": "boxed",
+    "tex": "\\boxed{x^2+1}",
+    "need": [
+      "borderBox",
+      "sSup"
+    ]
+  },
+  {
+    "id": "phantom",
+    "tex": "a\\phantom{xyz}b",
+    "need": [
+      "phant"
+    ]
+  },
+  {
+    "id": "overset",
+    "tex": "\\overset{!}{=}+\\underset{i}{\\min}",
+    "need": [
+      "limUpp|sSup",
+      "limLow|sSub"
+    ]
+  },
+  {
+    "id": "sideset",
+    "tex": "\\sideset{_a^b}{_c^d}{\\sum}",
+    "need": [
+      "sPre"
+    ]
+  },
+  {
+    "id": "multiscripts",
+    "tex": "\\prescript{14}{6}{\\mathrm C}",
+    "need": [
+      "sPre"
+    ]
+  },
+  {
+    "id": "arrows",
+    "tex": "A\\xrightarrow{\\text{label}}B",
+    "need": [
+      "limUpp|sSup"
+    ],
+    "text": [
+      "label"
+    ]
+  },
+  {
+    "id": "slash-cancel",
+    "tex": "\\cancel{x}+\\bcancel{y}",
+    "need": [
+      "borderBox"
+    ]
+  },
+  {
+    "id": "extended-colors",
+    "tex": "\\textcolor{red}{x}+y",
+    "color": "FF0000"
+  },
+  {
+    "id": "absolute-spacing",
+    "tex": "a\\hspace{2em}b",
+    "need": [
+      "@space"
+    ]
+  },
+  {
+    "id": "direct-mathml-color",
+    "mathml": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mi mathcolor=\"#ff0000\">x</mi><mo>+</mo><mi>y</mi></mrow></math>",
+    "color": "FF0000"
+  },
+  {
+    "id": "direct-mathml-space",
+    "mathml": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mi>a</mi><mspace width=\"2em\"/><mi>b</mi></mrow></math>",
+    "need": [
+      "@space"
+    ]
+  },
+  {
+    "id": "rule",
+    "tex": "a\\rule{2em}{0.1em}b",
+    "reject": "office"
+  },
+  {
+    "id": "undefined-tex",
+    "tex": "\\unrecognizedOfficeTest{x}",
+    "reject": "latex"
+  },
+  {
+    "id": "invalid-braces",
+    "tex": "\\frac{a}{",
+    "reject": "latex"
+  },
+  {
+    "id": "macro-recursion",
+    "tex": "\\def\\looptest{\\looptest}\\looptest",
+    "reject": "latex"
+  },
+  {
+    "id": "macro-scope",
+    "tex": "\\LCtest{z}",
+    "reject": "latex"
+  },
+  {
+    "id": "external-image",
+    "tex": "\\includegraphics{https://example.invalid/a.png}",
+    "reject": "policy"
+  },
+  {
+    "id": "latex-label",
+    "tex": "a=b\\tag{1}\\label{eq:test}",
+    "display": true,
+    "reject": "policy"
+  },
+  {
+    "id": "tikz",
+    "tex": "\\begin{tikzpicture}\\draw (0,0)--(1,1);\\end{tikzpicture}",
+    "reject": "latex"
+  },
+  {
+    "id": "chemistry",
+    "tex": "\\ce{H2O}",
+    "need": [
+      "sSub"
+    ],
+    "text": [
+      "H",
+      "2",
+      "O"
+    ]
+  },
+  {
+    "id": "empty",
+    "tex": " ",
+    "reject": "input"
+  }
+]

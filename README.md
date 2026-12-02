@@ -1,3 +1,11 @@
+# LaTeX2Equation for Office
+
+Windows Word 和 PowerPoint 共用的原生公式加载项。输入美元符号定界的 LaTeX，然后按 **Ctrl+Alt+Shift+M**，即可转成可编辑公式。
+
+[新版本的使用、构建与回归测试](docs/USAGE.md) · [对抗测试与兼容性](docs/VALIDATION.md)
+
+以下是原版 PowerPoint VBA 加载项的说明，供继续使用原版或维护历史格式。
+
 # LaTeX2Equation - PowerPoint LaTeX 公式转换插件
 
 ## 安装方法（使用者操作）
