@@ -1,59 +1,34 @@
-# LaTeX2Equation for Office
+# LaTeX2Equation
 
-Windows Word 和 PowerPoint 共用的原生公式加载项。输入美元符号定界的 LaTeX，然后按 **Ctrl+Alt+Shift+M**，即可转成可编辑公式。
+LaTeX2Equation 是适用于 Windows 版 Microsoft 365 Word 和 PowerPoint 的加载项。它将文档或文本框中的 LaTeX 转成可编辑的 Office 公式，转换在本机完成。
 
-[新版本的使用、构建与回归测试](docs/USAGE.md) · [对抗测试与兼容性](docs/VALIDATION.md)
+## 快速上手
 
-以下是原版 PowerPoint VBA 加载项的说明，供继续使用原版或维护历史格式。
+1. 在 Word 正文或 PowerPoint 文本框中输入 `$E=mc^2$`。
+2. 将光标留在公式末尾，按 **Ctrl+Alt+Shift+M**。也可以点击功能区的 **LaTeX2Equation → 转换 LaTeX**。
 
-# LaTeX2Equation - PowerPoint LaTeX 公式转换插件
+支持 `$…$`、`$$…$$`、`\(…\)` 和 `\[…\]` 四种定界符。也可以选中一个不带定界符的 LaTeX 表达式再转换。每次处理一个公式。转换失败会提示原因并保留原文，成功后可用 Office 的撤销功能恢复 LaTeX。
 
-## 安装方法（使用者操作）
+## 构建与安装
 
-1. 将 `LaTeX2Equation.ppam` 保存到电脑上任意位置
-2. 打开 PowerPoint → **文件** → **选项** → **加载项**
-3. 底部 **管理** 下拉选 **PowerPoint 加载项** → 点 **转到**
-4. 点 **添加** → 选择 `.ppam` 文件 → 确定
-5. Ribbon 上会出现 **LaTeX公式** 选项卡，包含三个按钮
+需要 Windows 桌面版 Microsoft 365、Node.js 22 或以上、PowerShell、`tar.exe` 和 Windows .NET Framework 4.x C# 编译器。已在 Windows 11 和 Microsoft 365 x64 16.0.20527.20194 上验证。更早的 Office 版本、32 位 Office、Mac 和网页版未验证。
 
-> **注意**：首次使用可能需要在 **信任中心** 启用宏：
-> 文件 → 选项 → 信任中心 → 信任中心设置 → 宏设置 → 启用所有宏
+在仓库根目录运行以下命令。
 
-## 使用方法
+```powershell
+./scripts/build.ps1
+./scripts/install.ps1
+```
 
-在文本框中用 `$...$` 或 `$$...$$` 包裹 LaTeX 公式，然后：
+首次构建会下载并校验 Temml 0.14.0。安装脚本为当前 Windows 用户注册两个 Office 加载项。安装后，如 Word 或 PowerPoint 已打开，请保存文档并重新打开应用。若 Node.js 不在 `PATH` 中，可为安装脚本指定 `-NodePath`。
 
-- **转换选中文本**：先选中含公式的文本，点击按钮
-- **转换当前页**：自动处理当前幻灯片所有文本框
-- **转换全部**：自动处理整个演示文稿
+卸载时运行 `./scripts/install.ps1 -Uninstall`。
 
-示例文本：`The equation $E=mc^2$ is famous.`
+## 验证与兼容性
 
-![](figs/LaTeX2Equation.webp)
+- 已在 Word 和 PowerPoint 中实测快捷键，并从保存的文件中确认生成原生分式。
+- 从五份 Markdown 提取的 432 处公式在两个应用中全部通过原生公式检查。额外核对了字母数字内容，以及分式、根式和矩阵的数量。
+- 本机批量测试中，解析加插入的中位耗时为 Word **84 毫秒**、PowerPoint **65 毫秒**。该测量不含首次启动解析器和界面响应。
+- Word 的 MathML 导入未保留测试中的局部颜色。两款应用均未保留精确空白宽度。TikZ 和未定义命令会提示失败。
 
-## 制作 .ppam 加载项（制作者操作）
-
-### 第一步：创建带宏的演示文稿
-1. 打开 PowerPoint，新建空白演示文稿
-2. 按 `Alt+F11` 打开 VBA 编辑器
-3. 左侧右键 **VBAProject** → **导入文件** → 选择 `LaTeX2Equation.bas`
-4. 保存为 **PowerPoint 启用宏的演示文稿 (.pptm)**，命名为 `LaTeX2Equation.pptm`
-5. 关闭 PowerPoint
-
-### 第二步：注入 Ribbon XML
-1. 下载 Office Custom UI Editor：
-   https://github.com/fernandreu/office-ribbonx-editor/releases
-2. 用 Custom UI Editor 打开 `LaTeX2Equation.pptm`
-3. 右键文件名 → **Insert customUI14 part**
-4. 将 `customUI14.xml` 的内容粘贴进去
-5. 点击 **Validate**（确认无错误）→ **Save**
-6. 关闭 Custom UI Editor
-
-### 第三步：另存为 .ppam
-1. 用 PowerPoint 重新打开 `LaTeX2Equation.pptm`
-2. **文件** → **另存为** → 文件类型选 **PowerPoint 加载项 (*.ppam)**
-3. 文件名：`LaTeX2Equation`，保存（路径会自动跳到 AddIns 文件夹）
-
-制作完成，将 `LaTeX2Equation.ppam` 分发给其他人即可。
-
----
+[构建细节与复测命令](docs/USAGE.md) · [对抗测试与失败归因](docs/VALIDATION.md)
