@@ -27,6 +27,6 @@
 
 原版 VBA 每个公式有约 2.1 秒固定等待。新版复用已启动的本地解析器，并直接调用 Office 导入，平时没有固定等待。使用 432 条样本测得解析和导入总耗时中位数为 Word 84 毫秒和 PowerPoint 65 毫秒，95 分位分别为 149 和 157 毫秒。范围定位、首次启动解析器和界面响应不计入这组测量。
 
-本机验证了新 Word 进程自动加载新 COM 插件，现有 PowerPoint 进程可连接该插件。后台语料测试验证了转换路径。前台按键可以用 tests/installed-shortcut.ps1 在桌面空闲时独立复测。
+本机验证了新 Word 进程自动加载新 COM 插件，现有 PowerPoint 进程也已连接。两款应用的临时编辑窗口均使用 Ctrl+Alt+Shift+M 从折叠光标位置触发，并在保存文件中验证得到原生分式。前台按键可用 tests/installed-shortcut.ps1 在桌面空闲时独立复测。
 
 参考：[Microsoft 365 MathML 导入属性及限制](https://learn.microsoft.com/en-us/office/math/mathml)。

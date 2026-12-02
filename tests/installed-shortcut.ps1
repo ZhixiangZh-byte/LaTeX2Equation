@@ -1,4 +1,5 @@
-param([string]$Output = 'work/installed-shortcut', [switch]$OnlyPowerPoint, [switch]$OnlyWord)
+param([string]$Output = 'work/installed-shortcut', [switch]$OnlyPowerPoint, [switch]$OnlyWord,
+    [switch]$DesktopAvailable)
 $ErrorActionPreference = 'Stop'
 # Interactive smoke test. It activates scratch windows and closes only its own documents.
 Add-Type -AssemblyName System.IO.Compression.FileSystem
@@ -10,8 +11,13 @@ using System.Text;
 public static class ShortcutSmoke {
     [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
     [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr hwnd);
+    [DllImport("user32.dll")] public static extern void SwitchToThisWindow(IntPtr hwnd, bool altTab);
     [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr hwnd, out uint process);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern int GetClassName(IntPtr hwnd, StringBuilder name, int max);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern int GetWindowText(IntPtr hwnd, StringBuilder text, int max);
+    private delegate bool EnumWindowProc(IntPtr hwnd, IntPtr state);
+    [DllImport("user32.dll")] private static extern bool EnumWindows(EnumWindowProc visit, IntPtr state);
+    [DllImport("user32.dll")] private static extern bool IsWindowVisible(IntPtr hwnd);
     [DllImport("user32.dll")] private static extern bool GetLastInputInfo(ref LASTINPUT info);
     [DllImport("user32.dll")] private static extern uint SendInput(uint count, INPUT[] inputs, int size);
 
@@ -33,6 +39,21 @@ public static class ShortcutSmoke {
     }
     public static string ClassOf(IntPtr hwnd) {
         var name = new StringBuilder(64); GetClassName(hwnd, name, name.Capacity); return name.ToString();
+    }
+    public static string TitleOf(IntPtr hwnd) {
+        var text = new StringBuilder(256); GetWindowText(hwnd, text, text.Capacity); return text.ToString();
+    }
+    public static IntPtr FindWindow(string prefix, string name) {
+        IntPtr found = IntPtr.Zero;
+        EnumWindows(delegate(IntPtr window, IntPtr state) {
+            if (!IsWindowVisible(window) || ClassOf(window)!=name) return true;
+            string title = TitleOf(window);
+            if (title!=prefix && !title.StartsWith(prefix + " -", StringComparison.OrdinalIgnoreCase) &&
+                !title.StartsWith(prefix + " [", StringComparison.OrdinalIgnoreCase)) return true;
+            found = window;
+            return false;
+        }, IntPtr.Zero);
+        return found;
     }
     public static uint ProcessOf(IntPtr hwnd) { uint result; GetWindowThreadProcessId(hwnd, out result); return result; }
     public static bool Press(IntPtr target) {
@@ -60,6 +81,15 @@ function Connect-AddIn($application) {
 function Use-Shortcut([IntPtr]$window,[string]$class) {
     if ([ShortcutSmoke]::ClassOf($window) -cne $class) { throw 'Unexpected test window.' }
     if ([ShortcutSmoke]::GetForegroundWindow() -ne $window) { $null = [ShortcutSmoke]::SetForegroundWindow($window) }
+    if ([ShortcutSmoke]::GetForegroundWindow() -ne $window) {
+        $shell = New-Object -ComObject WScript.Shell
+        $null = $shell.AppActivate([ShortcutSmoke]::TitleOf($window))
+        Start-Sleep -Milliseconds 120
+    }
+    if ([ShortcutSmoke]::GetForegroundWindow() -ne $window) {
+        [ShortcutSmoke]::SwitchToThisWindow($window,$true)
+        Start-Sleep -Milliseconds 120
+    }
     if (![ShortcutSmoke]::Press($window)) { throw 'Could not send shortcut to the scratch window.' }
 }
 function Count-Fractions($archivePath,$part) {
@@ -72,7 +102,7 @@ function Count-Fractions($archivePath,$part) {
 }
 
 $until = (Get-Date).AddSeconds(14)
-while ([ShortcutSmoke]::IdleMilliseconds() -lt 4000) {
+while (!$DesktopAvailable -and [ShortcutSmoke]::IdleMilliseconds() -lt 4000) {
     if ((Get-Date) -ge $until) { throw 'The desktop is active. Run this smoke test when it is idle.' }
     Start-Sleep -Milliseconds 200
 }
@@ -118,7 +148,9 @@ try {
         $selection = $ppt.ActiveWindow.Selection
         if ($selection.Type -ne 3 -or $selection.TextRange.Length -ne 0) { throw 'PowerPoint did not position a text caret.' }
         "PowerPoint selection Start=$($selection.TextRange.Start) Length=$($selection.TextRange.Length)"
-        Use-Shortcut ([IntPtr]$deck.Windows.Item(1).HWND) PPTFrameClass
+        $window = [ShortcutSmoke]::FindWindow($deck.Name, 'PPTFrameClass')
+        if ($window -eq [IntPtr]::Zero) { throw "Could not find the scratch PowerPoint window ($($deck.Name))." }
+        Use-Shortcut $window PPTFrameClass
         $limit = (Get-Date).AddSeconds(5)
         do { Start-Sleep -Milliseconds 100 } until (!$r.Text.Contains('$') -or (Get-Date) -ge $limit)
         if ($r.Text.Contains('$')) { throw 'PowerPoint shortcut did not insert an equation.' }
